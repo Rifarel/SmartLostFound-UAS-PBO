@@ -1,58 +1,40 @@
-# Smart Lost & Found Management System
+# Smart Lost and Found Management System
+Aplikasi desktop Java Swing + MySQL untuk project UAS PBO tema D08 (Smart Lost and Found Management System).
 
-Aplikasi desktop Java Swing + MySQL untuk UAS PBO tema D008. Tampilan diperbarui berdasarkan desain Google Stitch dengan navbar horizontal, beranda publik, serta popup login dan registrasi.
-
-## Teknologi
-
+## Stack
 - Java 17+
-- Apache NetBeans IDE 31
-- Maven
-- Java Swing
-- XAMPP MySQL/MariaDB + JDBC
+- Apache NetBeans IDE 31 (Maven project)
+- XAMPP MySQL / MariaDB
+- JDBC MySQL Connector/J 9.1.0 (diunduh otomatis oleh Maven saat project dibuka/build)
 
-## Fitur
-
-- Registrasi dan login dengan role `PENGGUNA` / `ADMIN`.
+## Fitur implementasi
+- Registrasi dan login dengan role PENGGUNA / ADMIN.
 - Pelaporan barang hilang dan ditemukan.
-- Pencarian/filter dan riwayat laporan.
-- Pencocokan otomatis laporan kehilangan dan penemuan.
-- Notifikasi hasil kecocokan dan pembaruan klaim.
-- Pengajuan klaim, pelengkapan bukti, dan verifikasi admin.
-- Pengelolaan status laporan.
-- Daftar pengguna khusus admin (baca-saja).
+- Daftar, pencarian, filter, dan riwayat laporan.
+- Pencocokan otomatis berbasis nama, kategori, ciri-ciri/deskripsi, lokasi, dan kedekatan waktu.
+- Notifikasi kemungkinan kecocokan.
+- Pengajuan klaim dan verifikasi oleh admin (setujui, tolak, atau minta bukti tambahan).
+- Admin dapat mengelola status laporan.
+- Penyimpanan MySQL menggunakan JDBC dan prepared statement.
+- Password disimpan sebagai PBKDF2 hash, bukan plaintext.
 
-## Tampilan
+Dokumentasi lengkap: `PANDUAN_SETUP.md`, `DESAIN_IMPLEMENTASI.md`, dan `docs/SCENARIO_PENGUJIAN.md`.
 
-- Beranda publik dengan aset logo dan ilustrasi dari ZIP Stitch.
-- Navbar horizontal tanpa sidebar permanen.
-- Popup modal login dan registrasi dengan efek blur pada latar.
-- Background mint terang, indikator navbar Beranda/Cara Kerja yang dinamis, serta judul halaman workspace terpusat.
-- Kartu statistik, tabel, badge status, empty state, dan formulir yang konsisten.
-- Tidak ada data contoh yang dimasukkan ke tabel atau form.
+## Menjalankan
+1. Jalankan Apache dan MySQL dari XAMPP.
+2. Jalankan SQL pada `database/schema.sql` melalui XAMPP Shell / MySQL command line.
+3. Pastikan konfigurasi di `config/DatabaseConnection.java` cocok dengan MySQL lokal Anda.
+4. Buka folder project ini dari NetBeans sebagai Maven Project (Open Project, pilih folder yang berisi `pom.xml`).
+5. Tunggu Maven mengunduh dependency, lalu Run Project.
+6. Daftar akun pertama melalui halaman Registrasi. Untuk menjadikannya admin, jalankan SQL:
+   `UPDATE pengguna SET role='ADMIN' WHERE email='email-yang-didaftarkan';`
+   Logout lalu login kembali.
 
-## Menjalankan di NetBeans
+Default koneksi XAMPP yang umum dipakai pada instalasi lokal:
+- Host: localhost
+- Port: 3306
+- Database: smart_lost_found
+- Username: root
+- Password: (kosong)
 
-1. Pastikan JDK 17+ dan XAMPP tersedia.
-2. Start MySQL di XAMPP.
-3. Jalankan `database/schema.sql` melalui MySQL client.
-4. Sesuaikan `src/main/java/id/unsil/lostfound/config/DatabaseConnection.java` dengan konfigurasi MySQL lokal.
-5. Buka folder yang berisi `pom.xml` melalui **File → Open Project** di NetBeans.
-6. Tunggu dependency Maven selesai diunduh.
-7. Pilih **Clean and Build**, lalu **Run**.
-
-Aplikasi dibuka dari `id.unsil.lostfound.App`. Beranda publik dapat tampil sebelum koneksi database dibuat; koneksi diperlukan saat login/registrasi.
-
-Panduan lengkap: `PANDUAN_SETUP.md`. Detail pemetaan UI Stitch: `docs/PANDUAN_REVISI_UI.md`.
-
-## Akun Admin
-
-Registrasi membuat role `PENGGUNA`. Untuk menetapkan akun admin setelah registrasi, jalankan SQL berikut dengan email akun yang sesuai:
-
-```sql
-USE smart_lost_found;
-UPDATE pengguna SET role='ADMIN' WHERE email='email-admin@example.com';
-```
-
-## Keamanan
-
-Password disimpan menggunakan PBKDF2 hash. Gunakan environment variable/JVM properties untuk kredensial jika project dipublikasikan. Jangan unggah password database.
+Ubah konstanta DB_URL, DB_USER, dan DB_PASSWORD jika konfigurasi MySQL Anda berbeda.
