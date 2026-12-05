@@ -5,7 +5,7 @@
 Aplikasi memakai pemisahan tanggung jawab sederhana berdasarkan MVC dan DAO:
 
 - **Model:** objek domain dan representasi data (`Pengguna`, `LaporanBarang`, `Barang`, `Kategori`, `Lokasi`, `PengajuanKlaim`, dan lainnya).
-- **View:** `LoginFrame`, `DashboardFrame`, dan `UiStyle` menggunakan Java Swing.
+- **View:** `LandingFrame`, `AuthDialog`, `DashboardFrame`, dan `UiStyle` menggunakan Java Swing. `LoginFrame` dipertahankan sebagai wrapper kompatibilitas.
 - **Controller:** `AuthController`, `ReportController`, `ClaimController` mengatur validasi dan alur use case.
 - **DAO:** `UserDAO`, `ReportDAO`, `MatchDAO`, `NotificationDAO`, `ClaimDAO` menjalankan query MySQL dengan JDBC `PreparedStatement`.
 - **Config:** `DatabaseConnection` menyediakan koneksi database.
@@ -58,13 +58,14 @@ MySQL: smart_lost_found
 
 ## 4. Rancangan antarmuka
 
-- **Login/Registrasi:** panel branding di sisi kiri dan form autentikasi di sisi kanan.
-- **Dashboard:** sidebar navigasi gelap, header pengguna, kartu ringkasan, dan area konten.
-- **Cari Barang/Kelola Laporan:** field pencarian, filter jenis, tabel laporan, detail, dan aksi klaim atau pengubahan status.
-- **Buat Laporan:** form jenis laporan, nama barang, kategori, ciri-ciri, lokasi, waktu kejadian, deskripsi, dan path foto opsional.
-- **Notifikasi:** tabel pemberitahuan kecocokan dan status verifikasi.
-- **Klaim:** pengguna melihat klaimnya; admin memeriksa bukti dan menentukan hasil.
-- **Kelola Pengguna:** tabel akun terdaftar, hanya tampil untuk admin.
+- **Beranda publik:** navbar horizontal, hero section, ilustrasi, bagian Cara Kerja, dan footer. Latar menggunakan warna mint terang dengan kartu putih sebagai permukaan konten.
+- **Navigasi beranda:** tombol Beranda dan Cara Kerja memakai indikator aktif yang berpindah mengikuti pilihan serta posisi scroll pengguna.
+- **Login/Registrasi:** ditampilkan sebagai popup modal di tengah jendela. Judul dan subtitle rata tengah, sedangkan label isian tetap rata kiri agar formulir mudah dipindai. Latar jendela diberi efek Gaussian blur dan veil transparan ketika popup terbuka.
+- **Dashboard:** navbar horizontal di bagian atas, judul dan subtitle halaman rata tengah, kartu ringkasan, serta area konten.
+- **Cari Barang/Kelola Laporan:** field pencarian, filter jenis, tabel laporan, detail, dan aksi klaim atau pengubahan status. Judul halaman dipusatkan.
+- **Buat Laporan:** form jenis laporan, nama barang, kategori, ciri-ciri, lokasi, waktu kejadian, deskripsi, dan path foto opsional. Judul halaman dipusatkan.
+- **Riwayat, Notifikasi, dan Klaim:** tabel status dan aksi terkait, dengan judul serta subtitle terpusat.
+- **Kelola Pengguna:** tabel akun terdaftar, hanya tampil untuk admin; judul halaman dipusatkan.
 
 ## 5. Rancangan pencocokan
 
