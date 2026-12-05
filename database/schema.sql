@@ -1,112 +1,359 @@
-CREATE DATABASE IF NOT EXISTS smart_lost_found
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE smart_lost_found;
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1:3306
+-- Generation Time: Dec 05, 2026 at 06:31 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
-CREATE TABLE IF NOT EXISTS pengguna (
-    id_pengguna INT AUTO_INCREMENT PRIMARY KEY,
-    nama VARCHAR(100) NOT NULL,
-    email VARCHAR(120) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    no_telepon VARCHAR(25),
-    role ENUM('PENGGUNA','ADMIN') NOT NULL DEFAULT 'PENGGUNA',
-    dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
 
-CREATE TABLE IF NOT EXISTS kategori (
-    id_kategori INT AUTO_INCREMENT PRIMARY KEY,
-    nama_kategori VARCHAR(80) NOT NULL UNIQUE
-) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS lokasi (
-    id_lokasi INT AUTO_INCREMENT PRIMARY KEY,
-    nama_lokasi VARCHAR(150) NOT NULL UNIQUE,
-    keterangan VARCHAR(255)
-) ENGINE=InnoDB;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
 
-CREATE TABLE IF NOT EXISTS barang (
-    id_barang INT AUTO_INCREMENT PRIMARY KEY,
-    nama_barang VARCHAR(120) NOT NULL,
-    ciri_ciri TEXT NOT NULL,
-    id_kategori INT NOT NULL,
-    CONSTRAINT fk_barang_kategori FOREIGN KEY (id_kategori)
-        REFERENCES kategori(id_kategori) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Database: `smart_lost_found`
+--
 
-CREATE TABLE IF NOT EXISTS laporan (
-    id_laporan INT AUTO_INCREMENT PRIMARY KEY,
-    id_pengguna INT NOT NULL,
-    id_barang INT NOT NULL,
-    id_lokasi INT NOT NULL,
-    jenis_laporan ENUM('KEHILANGAN','PENEMUAN') NOT NULL,
-    tanggal_laporan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    waktu_kejadian DATETIME NOT NULL,
-    deskripsi TEXT,
-    foto VARCHAR(500),
-    status ENUM('AKTIF','DALAM_PROSES','SELESAI','DIBATALKAN') NOT NULL DEFAULT 'AKTIF',
-    CONSTRAINT fk_laporan_pengguna FOREIGN KEY (id_pengguna)
-        REFERENCES pengguna(id_pengguna) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_laporan_barang FOREIGN KEY (id_barang)
-        REFERENCES barang(id_barang) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_laporan_lokasi FOREIGN KEY (id_lokasi)
-        REFERENCES lokasi(id_lokasi) ON UPDATE CASCADE ON DELETE RESTRICT,
-    INDEX idx_laporan_jenis_status (jenis_laporan, status),
-    INDEX idx_laporan_waktu (waktu_kejadian)
-) ENGINE=InnoDB;
+-- --------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS pencocokan (
-    id_pencocokan INT AUTO_INCREMENT PRIMARY KEY,
-    id_laporan_hilang INT NOT NULL,
-    id_laporan_ditemukan INT NOT NULL,
-    tingkat_kecocokan DECIMAL(5,2) NOT NULL,
-    tanggal_pencocokan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_match_lost FOREIGN KEY (id_laporan_hilang)
-        REFERENCES laporan(id_laporan) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_match_found FOREIGN KEY (id_laporan_ditemukan)
-        REFERENCES laporan(id_laporan) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT uq_pair_match UNIQUE (id_laporan_hilang, id_laporan_ditemukan),
-    INDEX idx_match_score (tingkat_kecocokan)
-) ENGINE=InnoDB;
+--
+-- Table structure for table `barang`
+--
 
-CREATE TABLE IF NOT EXISTS notifikasi (
-    id_notifikasi INT AUTO_INCREMENT PRIMARY KEY,
-    id_pengguna INT NOT NULL,
-    id_pencocokan INT NULL,
-    isi_notifikasi VARCHAR(500) NOT NULL,
-    tanggal_notifikasi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('BELUM_DIBACA','DIBACA') NOT NULL DEFAULT 'BELUM_DIBACA',
-    CONSTRAINT fk_notifikasi_pengguna FOREIGN KEY (id_pengguna)
-        REFERENCES pengguna(id_pengguna) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_notifikasi_match FOREIGN KEY (id_pencocokan)
-        REFERENCES pencocokan(id_pencocokan) ON UPDATE CASCADE ON DELETE CASCADE,
-    INDEX idx_notif_user (id_pengguna, status)
-) ENGINE=InnoDB;
+CREATE TABLE `barang` (
+  `id_barang` int(11) NOT NULL,
+  `nama_barang` varchar(120) NOT NULL,
+  `ciri_ciri` text NOT NULL,
+  `id_kategori` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS pengajuan_klaim (
-    id_klaim INT AUTO_INCREMENT PRIMARY KEY,
-    id_pengguna INT NOT NULL,
-    id_laporan INT NOT NULL,
-    bukti_kepemilikan TEXT NOT NULL,
-    tanggal_pengajuan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('MENUNGGU','BUTUH_BUKTI','DISETUJUI','DITOLAK') NOT NULL DEFAULT 'MENUNGGU',
-    CONSTRAINT fk_klaim_pengguna FOREIGN KEY (id_pengguna)
-        REFERENCES pengguna(id_pengguna) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_klaim_laporan FOREIGN KEY (id_laporan)
-        REFERENCES laporan(id_laporan) ON UPDATE CASCADE ON DELETE RESTRICT,
-    INDEX idx_klaim_status (status)
-) ENGINE=InnoDB;
+-- --------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS verifikasi (
-    id_verifikasi INT AUTO_INCREMENT PRIMARY KEY,
-    id_klaim INT NOT NULL,
-    id_admin INT NOT NULL,
-    tanggal_verifikasi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    hasil ENUM('DISETUJUI','DITOLAK','BUTUH_BUKTI') NOT NULL,
-    keterangan TEXT,
-    CONSTRAINT fk_verifikasi_klaim FOREIGN KEY (id_klaim)
-        REFERENCES pengajuan_klaim(id_klaim) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_verifikasi_admin FOREIGN KEY (id_admin)
-        REFERENCES pengguna(id_pengguna) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Table structure for table `kategori`
+--
 
-INSERT IGNORE INTO kategori(nama_kategori) VALUES
-('Elektronik'), ('Dokumen'), ('Tas'), ('Aksesoris'), ('Pakaian'), ('Kunci'), ('Lainnya');
+CREATE TABLE `kategori` (
+  `id_kategori` int(11) NOT NULL,
+  `nama_kategori` varchar(80) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `kategori`
+--
+
+INSERT INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES
+(4, 'Aksesoris'),
+(8, 'Barang'),
+(2, 'Dokumen'),
+(1, 'Elektronik'),
+(6, 'Kunci'),
+(7, 'Lainnya'),
+(5, 'Pakaian'),
+(3, 'Tas');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `laporan`
+--
+
+CREATE TABLE `laporan` (
+  `id_laporan` int(11) NOT NULL,
+  `id_pengguna` int(11) NOT NULL,
+  `id_barang` int(11) NOT NULL,
+  `id_lokasi` int(11) NOT NULL,
+  `jenis_laporan` enum('KEHILANGAN','PENEMUAN') NOT NULL,
+  `tanggal_laporan` datetime NOT NULL DEFAULT current_timestamp(),
+  `waktu_kejadian` datetime NOT NULL,
+  `deskripsi` text DEFAULT NULL,
+  `foto` varchar(500) DEFAULT NULL,
+  `status` enum('AKTIF','DALAM_PROSES','SELESAI','DIBATALKAN') NOT NULL DEFAULT 'AKTIF'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `lokasi`
+--
+
+CREATE TABLE `lokasi` (
+  `id_lokasi` int(11) NOT NULL,
+  `nama_lokasi` varchar(150) NOT NULL,
+  `keterangan` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notifikasi`
+--
+
+CREATE TABLE `notifikasi` (
+  `id_notifikasi` int(11) NOT NULL,
+  `id_pengguna` int(11) NOT NULL,
+  `id_pencocokan` int(11) DEFAULT NULL,
+  `isi_notifikasi` varchar(500) NOT NULL,
+  `tanggal_notifikasi` datetime NOT NULL DEFAULT current_timestamp(),
+  `status` enum('BELUM_DIBACA','DIBACA') NOT NULL DEFAULT 'BELUM_DIBACA'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pencocokan`
+--
+
+CREATE TABLE `pencocokan` (
+  `id_pencocokan` int(11) NOT NULL,
+  `id_laporan_hilang` int(11) NOT NULL,
+  `id_laporan_ditemukan` int(11) NOT NULL,
+  `tingkat_kecocokan` decimal(5,2) NOT NULL,
+  `tanggal_pencocokan` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pengajuan_klaim`
+--
+
+CREATE TABLE `pengajuan_klaim` (
+  `id_klaim` int(11) NOT NULL,
+  `id_pengguna` int(11) NOT NULL,
+  `id_laporan` int(11) NOT NULL,
+  `bukti_kepemilikan` text NOT NULL,
+  `tanggal_pengajuan` datetime NOT NULL DEFAULT current_timestamp(),
+  `status` enum('MENUNGGU','BUTUH_BUKTI','DISETUJUI','DITOLAK') NOT NULL DEFAULT 'MENUNGGU'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pengguna`
+--
+
+CREATE TABLE `pengguna` (
+  `id_pengguna` int(11) NOT NULL,
+  `nama` varchar(100) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `no_telepon` varchar(25) DEFAULT NULL,
+  `role` enum('PENGGUNA','ADMIN') NOT NULL DEFAULT 'PENGGUNA',
+  `dibuat_pada` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pengguna`
+--
+
+INSERT INTO `pengguna` (`id_pengguna`, `nama`, `email`, `password_hash`, `no_telepon`, `role`, `dibuat_pada`) VALUES
+(1, 'farel', 'farel@gmail.com', '120000:V+yD7qsLAC7O/aeBefwqFA==:AjeUmLxSYMD6fPe173cGaJKnQPplYeIrBsJJlf4eJqQ=', '000000000000', 'ADMIN', '2026-12-02 15:59:57');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `verifikasi`
+--
+
+CREATE TABLE `verifikasi` (
+  `id_verifikasi` int(11) NOT NULL,
+  `id_klaim` int(11) NOT NULL,
+  `id_admin` int(11) NOT NULL,
+  `tanggal_verifikasi` datetime NOT NULL DEFAULT current_timestamp(),
+  `hasil` enum('DISETUJUI','DITOLAK','BUTUH_BUKTI') NOT NULL,
+  `keterangan` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `barang`
+--
+ALTER TABLE `barang`
+  ADD PRIMARY KEY (`id_barang`),
+  ADD KEY `fk_barang_kategori` (`id_kategori`);
+
+--
+-- Indexes for table `kategori`
+--
+ALTER TABLE `kategori`
+  ADD PRIMARY KEY (`id_kategori`),
+  ADD UNIQUE KEY `nama_kategori` (`nama_kategori`);
+
+--
+-- Indexes for table `laporan`
+--
+ALTER TABLE `laporan`
+  ADD PRIMARY KEY (`id_laporan`),
+  ADD KEY `fk_laporan_pengguna` (`id_pengguna`),
+  ADD KEY `fk_laporan_barang` (`id_barang`),
+  ADD KEY `fk_laporan_lokasi` (`id_lokasi`),
+  ADD KEY `idx_laporan_jenis_status` (`jenis_laporan`,`status`),
+  ADD KEY `idx_laporan_waktu` (`waktu_kejadian`);
+
+--
+-- Indexes for table `lokasi`
+--
+ALTER TABLE `lokasi`
+  ADD PRIMARY KEY (`id_lokasi`),
+  ADD UNIQUE KEY `nama_lokasi` (`nama_lokasi`);
+
+--
+-- Indexes for table `notifikasi`
+--
+ALTER TABLE `notifikasi`
+  ADD PRIMARY KEY (`id_notifikasi`),
+  ADD KEY `fk_notifikasi_match` (`id_pencocokan`),
+  ADD KEY `idx_notif_user` (`id_pengguna`,`status`);
+
+--
+-- Indexes for table `pencocokan`
+--
+ALTER TABLE `pencocokan`
+  ADD PRIMARY KEY (`id_pencocokan`),
+  ADD UNIQUE KEY `uq_pair_match` (`id_laporan_hilang`,`id_laporan_ditemukan`),
+  ADD KEY `fk_match_found` (`id_laporan_ditemukan`),
+  ADD KEY `idx_match_score` (`tingkat_kecocokan`);
+
+--
+-- Indexes for table `pengajuan_klaim`
+--
+ALTER TABLE `pengajuan_klaim`
+  ADD PRIMARY KEY (`id_klaim`),
+  ADD KEY `fk_klaim_pengguna` (`id_pengguna`),
+  ADD KEY `fk_klaim_laporan` (`id_laporan`),
+  ADD KEY `idx_klaim_status` (`status`);
+
+--
+-- Indexes for table `pengguna`
+--
+ALTER TABLE `pengguna`
+  ADD PRIMARY KEY (`id_pengguna`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indexes for table `verifikasi`
+--
+ALTER TABLE `verifikasi`
+  ADD PRIMARY KEY (`id_verifikasi`),
+  ADD KEY `fk_verifikasi_klaim` (`id_klaim`),
+  ADD KEY `fk_verifikasi_admin` (`id_admin`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `barang`
+--
+ALTER TABLE `barang`
+  MODIFY `id_barang` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `kategori`
+--
+ALTER TABLE `kategori`
+  MODIFY `id_kategori` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT for table `laporan`
+--
+ALTER TABLE `laporan`
+  MODIFY `id_laporan` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `lokasi`
+--
+ALTER TABLE `lokasi`
+  MODIFY `id_lokasi` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `notifikasi`
+--
+ALTER TABLE `notifikasi`
+  MODIFY `id_notifikasi` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `pencocokan`
+--
+ALTER TABLE `pencocokan`
+  MODIFY `id_pencocokan` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `pengajuan_klaim`
+--
+ALTER TABLE `pengajuan_klaim`
+  MODIFY `id_klaim` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `pengguna`
+--
+ALTER TABLE `pengguna`
+  MODIFY `id_pengguna` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `verifikasi`
+--
+ALTER TABLE `verifikasi`
+  MODIFY `id_verifikasi` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `barang`
+--
+ALTER TABLE `barang`
+  ADD CONSTRAINT `fk_barang_kategori` FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`id_kategori`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `laporan`
+--
+ALTER TABLE `laporan`
+  ADD CONSTRAINT `fk_laporan_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_laporan_lokasi` FOREIGN KEY (`id_lokasi`) REFERENCES `lokasi` (`id_lokasi`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_laporan_pengguna` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notifikasi`
+--
+ALTER TABLE `notifikasi`
+  ADD CONSTRAINT `fk_notifikasi_match` FOREIGN KEY (`id_pencocokan`) REFERENCES `pencocokan` (`id_pencocokan`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_notifikasi_pengguna` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `pencocokan`
+--
+ALTER TABLE `pencocokan`
+  ADD CONSTRAINT `fk_match_found` FOREIGN KEY (`id_laporan_ditemukan`) REFERENCES `laporan` (`id_laporan`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_match_lost` FOREIGN KEY (`id_laporan_hilang`) REFERENCES `laporan` (`id_laporan`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `pengajuan_klaim`
+--
+ALTER TABLE `pengajuan_klaim`
+  ADD CONSTRAINT `fk_klaim_laporan` FOREIGN KEY (`id_laporan`) REFERENCES `laporan` (`id_laporan`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_klaim_pengguna` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `verifikasi`
+--
+ALTER TABLE `verifikasi`
+  ADD CONSTRAINT `fk_verifikasi_admin` FOREIGN KEY (`id_admin`) REFERENCES `pengguna` (`id_pengguna`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_verifikasi_klaim` FOREIGN KEY (`id_klaim`) REFERENCES `pengajuan_klaim` (`id_klaim`) ON DELETE CASCADE ON UPDATE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
