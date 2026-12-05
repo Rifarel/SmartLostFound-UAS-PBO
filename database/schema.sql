@@ -3,10 +3,11 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 05, 2026 at 06:31 AM
+-- Generation Time: Dec 05, 2026 at 07:55 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
+SET FOREIGN_KEY_CHECKS=0;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -20,6 +21,8 @@ SET time_zone = "+00:00";
 --
 -- Database: `smart_lost_found`
 --
+CREATE DATABASE IF NOT EXISTS `smart_lost_found` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `smart_lost_found`;
 
 -- --------------------------------------------------------
 
@@ -27,6 +30,7 @@ SET time_zone = "+00:00";
 -- Table structure for table `barang`
 --
 
+DROP TABLE IF EXISTS `barang`;
 CREATE TABLE `barang` (
   `id_barang` int(11) NOT NULL,
   `nama_barang` varchar(120) NOT NULL,
@@ -40,6 +44,7 @@ CREATE TABLE `barang` (
 -- Table structure for table `kategori`
 --
 
+DROP TABLE IF EXISTS `kategori`;
 CREATE TABLE `kategori` (
   `id_kategori` int(11) NOT NULL,
   `nama_kategori` varchar(80) NOT NULL
@@ -65,6 +70,7 @@ INSERT INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES
 -- Table structure for table `laporan`
 --
 
+DROP TABLE IF EXISTS `laporan`;
 CREATE TABLE `laporan` (
   `id_laporan` int(11) NOT NULL,
   `id_pengguna` int(11) NOT NULL,
@@ -84,6 +90,7 @@ CREATE TABLE `laporan` (
 -- Table structure for table `lokasi`
 --
 
+DROP TABLE IF EXISTS `lokasi`;
 CREATE TABLE `lokasi` (
   `id_lokasi` int(11) NOT NULL,
   `nama_lokasi` varchar(150) NOT NULL,
@@ -96,6 +103,7 @@ CREATE TABLE `lokasi` (
 -- Table structure for table `notifikasi`
 --
 
+DROP TABLE IF EXISTS `notifikasi`;
 CREATE TABLE `notifikasi` (
   `id_notifikasi` int(11) NOT NULL,
   `id_pengguna` int(11) NOT NULL,
@@ -111,6 +119,7 @@ CREATE TABLE `notifikasi` (
 -- Table structure for table `pencocokan`
 --
 
+DROP TABLE IF EXISTS `pencocokan`;
 CREATE TABLE `pencocokan` (
   `id_pencocokan` int(11) NOT NULL,
   `id_laporan_hilang` int(11) NOT NULL,
@@ -125,6 +134,7 @@ CREATE TABLE `pencocokan` (
 -- Table structure for table `pengajuan_klaim`
 --
 
+DROP TABLE IF EXISTS `pengajuan_klaim`;
 CREATE TABLE `pengajuan_klaim` (
   `id_klaim` int(11) NOT NULL,
   `id_pengguna` int(11) NOT NULL,
@@ -140,6 +150,7 @@ CREATE TABLE `pengajuan_klaim` (
 -- Table structure for table `pengguna`
 --
 
+DROP TABLE IF EXISTS `pengguna`;
 CREATE TABLE `pengguna` (
   `id_pengguna` int(11) NOT NULL,
   `nama` varchar(100) NOT NULL,
@@ -163,6 +174,7 @@ INSERT INTO `pengguna` (`id_pengguna`, `nama`, `email`, `password_hash`, `no_tel
 -- Table structure for table `verifikasi`
 --
 
+DROP TABLE IF EXISTS `verifikasi`;
 CREATE TABLE `verifikasi` (
   `id_verifikasi` int(11) NOT NULL,
   `id_klaim` int(11) NOT NULL,
@@ -352,6 +364,7 @@ ALTER TABLE `pengajuan_klaim`
 ALTER TABLE `verifikasi`
   ADD CONSTRAINT `fk_verifikasi_admin` FOREIGN KEY (`id_admin`) REFERENCES `pengguna` (`id_pengguna`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_verifikasi_klaim` FOREIGN KEY (`id_klaim`) REFERENCES `pengajuan_klaim` (`id_klaim`) ON DELETE CASCADE ON UPDATE CASCADE;
+SET FOREIGN_KEY_CHECKS=1;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
