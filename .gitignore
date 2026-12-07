@@ -3,3 +3,9 @@
 /dist/
 *.class
 *.log
+
+# Build Windows .exe (jpackage)
+dist-input/
+dist-output/
+logo.ico
+dependency-reduced-pom.xml
