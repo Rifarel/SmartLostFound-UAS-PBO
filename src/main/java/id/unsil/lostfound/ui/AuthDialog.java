@@ -10,6 +10,10 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
 /** Login and registration popup, using the same authentication controller as the original app. */
 public class AuthDialog extends JDialog {
@@ -38,6 +42,30 @@ public class AuthDialog extends JDialog {
     }
 
     private void buildInterface() {
+     ((AbstractDocument) registerPhone.getDocument()).setDocumentFilter(new DocumentFilter() {
+    @Override
+    public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
+            throws BadLocationException {
+        if (string != null && string.matches("\\d*")) {
+            int currentLength = fb.getDocument().getLength();
+            if (currentLength + string.length() <= 12) {
+                super.insertString(fb, offset, string, attr);
+            }
+        }
+    }
+
+    @Override
+    public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
+            throws BadLocationException {
+        if (text != null && text.matches("\\d*")) {
+            int currentLength = fb.getDocument().getLength();
+            int newLength = currentLength - length + text.length();
+            if (newLength <= 12) {
+                super.replace(fb, offset, length, text, attrs);
+            }
+        }
+    }
+});
         JPanel root = UiStyle.card();
         root.setLayout(new BorderLayout(0, 16));
         root.setBorder(new EmptyBorder(24, 28, 26, 28));
